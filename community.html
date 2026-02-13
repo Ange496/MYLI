@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MYLI - Espace Communautaire</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <style>
+        :root {
+            --primary: #0f0c56;
+            --primary-light: #3a36b5;
+            --primary-gradient: linear-gradient(135deg, #0f0c56, #3a36b5);
+            --secondary: #0817ef;
+            --accent: #0fe682;
+            --accent-light: #4dffb8;
+            --accent-gradient: linear-gradient(135deg, #0fe682, #4dffb8);
+            --light: #f5f6fa;
+            --dark: #1a1a2e;
+            --dark-gray: #495057;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.15);
+            --shadow-xl: 0 20px 60px rgba(0,0,0,0.2);
+            --border-radius: 20px;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f6fa 0%, #e9ecef 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Background Animation */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-dot {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, var(--primary-light), transparent);
+            animation: floatDot 20s infinite linear;
+            opacity: 0.1;
+        }
+        
+        .floating-dot:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+        
+        .floating-dot:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            bottom: -50px;
+            right: -50px;
+            animation-delay: -5s;
+            background: radial-gradient(circle at center, var(--accent), transparent);
+        }
+        
+        @keyframes floatDot {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            33% {
+                transform: translate(30px, -50px) rotate(120deg);
+            }
+            66% {
+                transform: translate(-20px, 20px) rotate(240deg);
+            }
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--dark) 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-xl);
+            z-index: 1000;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .logo:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .logo img {
+            height: 45px;
+            border-radius: 10px;
+            margin-right: 15px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+        
+        .menu {
+            flex: 1;
+            overflow-y: auto;
+            margin: 20px 0;
+            padding-right: 10px;
+        }
+        
+        .menu-title {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            font-weight: 600;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            margin: 8px 0;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--accent);
+            transform: scaleY(0);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(10px);
+        }
+        
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .menu-item.active::before {
+            transform: scaleY(1);
+        }
+        
+        .menu-item i {
+            margin-right: 15px;
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .menu-item:hover i {
+            transform: scale(1.2);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            min-height: 100vh;
+            background: transparent;
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 40px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .toggle-sidebar {
+            background: var(--primary-gradient);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(15, 12, 86, 0.3);
+        }
+        
+        .toggle-sidebar:hover {
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 8px 25px rgba(15, 12, 86, 0.4);
+        }
+        
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 30px;
+        }
+        
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 15px;
+            padding: 12px 25px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+        
+        .search-bar:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 8px 30px rgba(15, 230, 130, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .search-bar i {
+            color: var(--dark-gray);
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .search-bar input {
+            border: none;
+            background: none;
+            outline: none;
+            width: 100%;
+            font-size: 16px;
+            color: var(--dark);
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* Community Container */
+        .community-container {
+            padding: 40px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .community-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .community-header h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .community-header p {
+            font-size: 18px;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+        
+        /* Community Tabs */
+        .community-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+        
+        .tab-btn span {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .tab-btn.active {
+            background: var(--accent-gradient);
+            color: var(--dark);
+            box-shadow: 0 8px 25px rgba(15, 230, 130, 0.3);
+        }
+        
+        .tab-btn.active::before {
+            opacity: 1;
+        }
+        
+        .tab-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+        }
+        
+        /* Community Content */
+        .community-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+        
+        @media (max-width: 1200px) {
+            .community-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Forum Categories */
+        .forum-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .category-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--accent);
+        }
+        
+        .category-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 28px;
+            box-shadow: 0 8px 20px rgba(15, 12, 86, 0.3);
+            transition: var(--transition);
+        }
+        
+        .category-card:hover .category-icon {
+            background: var(--accent-gradient);
+            transform: scale(1.1);
+        }
+        
+        .category-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .category-card p {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .thread-count {
+            display: inline-block;
+            padding: 6px 15px;
+            background: var(--light);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        /* Recent Threads */
+        .recent-threads {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .recent-threads h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--dark);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .recent-threads h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-gradient);
+            border-radius: 2px;
+        }
+        
+        .thread {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .thread:hover {
+            transform: translateX(10px);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .thread-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .thread-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--accent);
+            box-shadow: 0 5px 15px rgba(15, 230, 130, 0.3);
+        }
+        
+        .author-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .author-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 3px;
+        }
+        
+        .author-info p {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        
+        .thread-tags {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .tag {
+            padding: 4px 12px;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .thread-content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .thread-content p {
+            font-size: 15px;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .thread-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        
+        .thread-meta i {
+            margin-right: 5px;
+        }
+        
+        .thread-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .thread-btn {
+            padding: 8px 20px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .thread-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 12, 86, 0.3);
+        }
+        
+        /* Online Users Sidebar */
+        .online-users {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow-xl);
+            position: sticky;
+            top: 120px;
+            height: fit-content;
+        }
+        
+        .online-users h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .online-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(15, 230, 130, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(15, 230, 130, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(15, 230, 130, 0.8);
+            }
+        }
+        
+        .user-list {
+            margin-bottom: 30px;
+        }
+        
+        .user {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: var(--transition);
+        }
+        
+        .user:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .user-avatar {
+            position: relative;
+            margin-right: 15px;
+        }
+        
+        .user-avatar img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .online-status {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        .user-info {
+            flex: 1;
+        }
+        
+        .user-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 3px;
+        }
+        
+        .user-info p {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .chat-btn {
+            background: var(--accent-gradient);
+            color: var(--dark);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(15, 230, 130, 0.3);
+        }
+        
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(15, 230, 130, 0.4);
+        }
+        
+        /* New Thread Form */
+        .new-thread-form {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .new-thread-form h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--light);
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(15, 230, 130, 0.1);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-gradient);
+            color: var(--dark);
+            border: none;
+            border-radius: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 25px rgba(15, 230, 130, 0.3);
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(15, 230, 130, 0.4);
+        }
+        
+        /* Live Chat Modal */
+        .chat-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 400px;
+            background: white;
+            box-shadow: var(--shadow-xl);
+            z-index: 2000;
+            flex-direction: column;
+        }
+        
+        .chat-modal.active {
+            display: flex;
+            animation: slideInRight 0.3s ease;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .community-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .online-users {
+                position: static;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-wrap: wrap;
+                padding: 20px;
+                gap: 15px;
+            }
+            
+            .search-container {
+                order: 3;
+                margin: 0;
+                max-width: 100%;
+            }
+            
+            .community-container {
+                padding: 20px;
+            }
+            
+            .community-header h1 {
+                font-size: 36px;
+            }
+            
+            .community-tabs {
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+            
+            .forum-categories {
+                grid-template-columns: 1fr;
+            }
+            
+            .thread-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .community-header h1 {
+                font-size: 28px;
+            }
+            
+            .tab-btn {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+            
+            .recent-threads, .new-thread-form, .online-users {
+                padding: 25px;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-gradient);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="background-animation">
+        <div class="floating-dot"></div>
+        <div class="floating-dot"></div>
+    </div>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo" onclick="window.location.href='dashboard.html'">
+            <img src="images/mli.png" alt="MYLI Logo">
+            <h1>MYLI</h1>
+        </div>
+        
+        <div class="menu">
+            <p class="menu-title">Navigation</p>
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span>Tableau de bord</span>
+            </a>
+            <a href="courses.html" class="menu-item">
+                <i class="fas fa-book-open"></i>
+                <span>Mes cours</span>
+            </a>
+            <a href="community.html" class="menu-item active">
+                <i class="fas fa-users"></i>
+                <span>Communauté</span>
+            </a>
+            <a href="badges.html" class="menu-item">
+                <i class="fas fa-award"></i>
+                <span>Badges</span>
+            </a>
+            
+            <p class="menu-title">Ressources</p>
+            <a href="library.html" class="menu-item">
+                <i class="fas fa-book"></i>
+                <span>Bibliothèque</span>
+            </a>
+            <a href="calendar.html" class="menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Planning</span>
+            </a>
+            <a href="help.html" class="menu-item">
+                <i class="fas fa-question-circle"></i>
+                <span>Aide</span>
+            </a>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-avatar" id="user-avatar">
+                <span id="avatar-text">AG</span>
+            </div>
+            <div class="user-details">
+                <h4 id="user-name">Ange</h4>
+                <p id="user-level">Niveau 5 • Université</p>
+                <div class="level-bar">
+                    <div class="level-progress"></div>
+                </div>
+                <a href="login.html" class="logout-btn" style="display: inline-flex; align-items: center; background: rgba(255,255,255,0.1); color: white; padding: 10px 15px; border-radius: 8px; text-decoration: none; margin-top: 10px; transition: var(--transition);">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span style="margin-left: 8px;">Déconnexion</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <button class="toggle-sidebar" id="toggle-sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="search-container">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Rechercher dans la communauté..." id="community-search">
+                </div>
+            </div>
+            
+            <div class="user-actions">
+                <button class="action-btn" id="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Community Container -->
+        <div class="community-container">
+            <div class="community-header animate__animated animate__fadeIn">
+                <h1>Espace Communautaire</h1>
+                <p>Rejoignez la communauté MYLI, échangez avec d'autres étudiants, posez vos questions et progressez ensemble !</p>
+                
+                <div class="community-tabs">
+                    <button class="tab-btn active" onclick="switchTab('forums')">
+                        <span>Forums</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('study-groups')">
+                        <span>Groupes d'étude</span>
+                        <span class="tab-badge">12</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('live-chat')">
+                        <span>Chat en direct</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('my-discussions')">
+                        <span>Mes discussions</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="community-content">
+                <!-- Forums Section -->
+                <div id="forums-tab" class="tab-content active">
+                    <!-- Forum Categories -->
+                    <div class="forum-categories animate__animated animate__fadeInUp">
+                        <div class="category-card" onclick="openCategory('maths')">
+                            <div class="category-icon">
+                                <i class="fas fa-square-root-alt"></i>
+                            </div>
+                            <h3>Mathématiques</h3>
+                            <p>Discussions sur les mathématiques de tous niveaux, de l'algèbre au calcul différentiel</p>
+                            <span class="thread-count">124 discussions</span>
+                        </div>
+                        
+                        <div class="category-card" onclick="openCategory('physics')">
+                            <div class="category-icon">
+                                <i class="fas fa-atom"></i>
+                            </div>
+                            <h3>Physique</h3>
+                            <p>Mécanique, électromagnétisme, physique quantique et plus encore</p>
+                            <span class="thread-count">89 discussions</span>
+                        </div>
+                        
+                        <div class="category-card" onclick="openCategory('programming')">
+                            <div class="category-icon">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <h3>Programmation</h3>
+                            <p>Algorithmes, structures de données, web development et IA</p>
+                            <span class="thread-count">156 discussions</span>
+                        </div>
+                        
+                        <div class="category-card" onclick="openCategory('languages')">
+                            <div class="category-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <h3>Langues</h3>
+                            <p>Grammaire, vocabulaire, expression écrite et orale</p>
+                            <span class="thread-count">67 discussions</span>
+                        </div>
+                        
+                        <div class="category-card" onclick="openCategory('science')">
+                            <div class="category-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <h3>Sciences</h3>
+                            <p>Biologie, chimie, géologie et sciences naturelles</p>
+                            <span class="thread-count">42 discussions</span>
+                        </div>
+                        
+                        <div class="category-card" onclick="openCategory('general')">
+                            <div class="category-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <h3>Général</h3>
+                            <p>Discussions générales sur l'apprentissage et les méthodes de travail</p>
+                            <span class="thread-count">203 discussions</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Threads -->
+                    <div class="recent-threads animate__animated animate__fadeInUp" style="animation-delay: 0.1s">
+                        <h2>Discussions récentes</h2>
+                        
+                        <div class="thread">
+                            <div class="thread-header">
+                                <div class="thread-author">
+                                    <div class="author-avatar">
+                                        <img src="https://images.unsplash.com/photo-1494790108755-2616b786d4d1?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Marie S.">
+                                    </div>
+                                    <div class="author-info">
+                                        <h4>Marie S.</h4>
+                                        <p>Lycée • En ligne</p>
+                                    </div>
+                                </div>
+                                <div class="thread-tags">
+                                    <span class="tag">Maths</span>
+                                    <span class="tag">Aide</span>
+                                </div>
+                            </div>
+                            
+                            <div class="thread-content">
+                                <h3>Problème avec les équations différentielles</h3>
+                                <p>Je n'arrive pas à comprendre comment résoudre ce type d'équation : y'' + 4y' + 4y = e^{-2x}. Quelqu'un pourrait m'expliquer la méthode avec des exemples simples? J'ai essayé la méthode de variation des constantes mais je bloque...</p>
+                                
+                                <div class="thread-meta">
+                                    <span><i class="fas fa-comment"></i> 8 réponses</span>
+                                    <span><i class="fas fa-eye"></i> 145 vues</span>
+                                    <span><i class="fas fa-clock"></i> Il y a 2 heures</span>
+                                </div>
+                                
+                                <div class="thread-actions">
+                                    <button class="thread-btn" onclick="replyToThread(1)">
+                                        <i class="fas fa-reply"></i> Répondre
+                                    </button>
+                                    <button class="thread-btn" onclick="likeThread(1)">
+                                        <i class="fas fa-thumbs-up"></i> Utile (24)
+                                    </button>
+                                    <button class="thread-btn" onclick="saveThread(1)">
+                                        <i class="fas fa-bookmark"></i> Sauvegarder
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="thread">
+                            <div class="thread-header">
+                                <div class="thread-author">
+                                    <div class="author-avatar">
+                                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Pierre D.">
+                                    </div>
+                                    <div class="author-info">
+                                        <h4>Pierre D.</h4>
+                                        <p>Université • En ligne</p>
+                                    </div>
+                                </div>
+                                <div class="thread-tags">
+                                    <span class="tag">Programmation</span>
+                                    <span class="tag">Python</span>
+                                </div>
+                            </div>
+                            
+                            <div class="thread-content">
+                                <h3>Projet d'algorithme de tri avancé</h3>
+                                <p>Je travaille sur un projet d'implémentation d'algorithmes de tri pour un cours de structures de données. J'ai des problèmes avec l'implémentation du tri par fusion. Quelqu'un aurait un exemple de code en Python avec une complexité optimale?</p>
+                                
+                                <div class="thread-meta">
+                                    <span><i class="fas fa-comment"></i> 15 réponses</span>
+                                    <span><i class="fas fa-eye"></i> 287 vues</span>
+                                    <span><i class="fas fa-clock"></i> Il y a 5 heures</span>
+                                </div>
+                                
+                                <div class="thread-actions">
+                                    <button class="thread-btn" onclick="replyToThread(2)">
+                                        <i class="fas fa-reply"></i> Répondre
+                                    </button>
+                                    <button class="thread-btn" onclick="likeThread(2)">
+                                        <i class="fas fa-thumbs-up"></i> Utile (42)
+                                    </button>
+                                    <button class="thread-btn" onclick="saveThread(2)">
+                                        <i class="fas fa-bookmark"></i> Sauvegarder
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="thread">
+                            <div class="thread-header">
+                                <div class="thread-author">
+                                    <div class="author-avatar">
+                                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Sophie M.">
+                                    </div>
+                                    <div class="author-info">
+                                        <h4>Sophie M.</h4>
+                                        <p>Lycée • Hors ligne</p>
+                                    </div>
+                                </div>
+                                <div class="thread-tags">
+                                    <span class="tag">Physique</span>
+                                    <span class="tag">Mécanique</span>
+                                </div>
+                            </div>
+                            
+                            <div class="thread-content">
+                                <h3>Compréhension des lois de Newton</h3>
+                                <p>J'ai du mal à appliquer la troisième loi de Newton dans les problèmes de physique. Est-ce que quelqu'un pourrait m'expliquer avec des exemples concrets de la vie quotidienne? J'ai particulièrement du mal avec les concepts d'action et de réaction.</p>
+                                
+                                <div class="thread-meta">
+                                    <span><i class="fas fa-comment"></i> 6 réponses</span>
+                                    <span><i class="fas fa-eye"></i> 98 vues</span>
+                                    <span><i class="fas fa-clock"></i> Il y a 1 jour</span>
+                                </div>
+                                
+                                <div class="thread-actions">
+                                    <button class="thread-btn" onclick="replyToThread(3)">
+                                        <i class="fas fa-reply"></i> Répondre
+                                    </button>
+                                    <button class="thread-btn" onclick="likeThread(3)">
+                                        <i class="fas fa-thumbs-up"></i> Utile (18)
+                                    </button>
+                                    <button class="thread-btn" onclick="saveThread(3)">
+                                        <i class="fas fa-bookmark"></i> Sauvegarder
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- New Thread Form -->
+                    <div class="new-thread-form animate__animated animate__fadeInUp" style="animation-delay: 0.2s">
+                        <h3>Commencer une nouvelle discussion</h3>
+                        <form id="new-thread-form">
+                            <div class="form-group">
+                                <label for="thread-title">Titre de la discussion</label>
+                                <input type="text" id="thread-title" class="form-control" placeholder="Ex: Problème avec les intégrales doubles" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="thread-category">Catégorie</label>
+                                <select id="thread-category" class="form-control" required>
+                                    <option value="">Sélectionner une catégorie</option>
+                                    <option value="maths">Mathématiques</option>
+                                    <option value="physics">Physique</option>
+                                    <option value="programming">Programmation</option>
+                                    <option value="languages">Langues</option>
+                                    <option value="science">Sciences</option>
+                                    <option value="general">Général</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="thread-content">Contenu</label>
+                                <textarea id="thread-content" class="form-control" placeholder="Décrivez votre problème ou question en détail..." required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-paper-plane"></i> Publier la discussion
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Online Users Sidebar -->
+                <div class="online-users animate__animated animate__fadeInUp" style="animation-delay: 0.3s">
+                    <h2>
+                        <span class="online-indicator"></span>
+                        En ligne maintenant <span style="color: var(--accent);">(8)</span>
+                    </h2>
+                    
+                    <div class="user-list">
+                        <div class="user" onclick="startChat('pierre')">
+                            <div class="user-avatar">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Pierre D.">
+                                <span class="online-status"></span>
+                            </div>
+                            <div class="user-info">
+                                <h4>Pierre D.</h4>
+                                <p>Université • Maths Avancées</p>
+                            </div>
+                            <button class="chat-btn" onclick="event.stopPropagation(); startChat('pierre')">
+                                <i class="fas fa-comment-dots"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="user" onclick="startChat('marie')">
+                            <div class="user-avatar">
+                                <img src="https://images.unsplash.com/photo-1494790108755-2616b786d4d1?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Marie S.">
+                                <span class="online-status"></span>
+                            </div>
+                            <div class="user-info">
+                                <h4>Marie S.</h4>
+                                <p>Lycée • Physique</p>
+                            </div>
+                            <button class="chat-btn" onclick="event.stopPropagation(); startChat('marie')">
+                                <i class="fas fa-comment-dots"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="user" onclick="startChat('thomas')">
+                            <div class="user-avatar">
+                                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Thomas L.">
+                                <span class="online-status"></span>
+                            </div>
+                            <div class="user-info">
+                                <h4>Thomas L.</h4>
+                                <p>Université • Informatique</p>
+                            </div>
+                            <button class="chat-btn" onclick="event.stopPropagation(); startChat('thomas')">
+                                <i class="fas fa-comment-dots"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="user" onclick="startChat('laura')">
+                            <div class="user-avatar">
+                                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Laura P.">
+                                <span class="online-status"></span>
+                            </div>
+                            <div class="user-info">
+                                <h4>Laura P.</h4>
+                                <p>Lycée • Chimie</p>
+                            </div>
+                            <button class="chat-btn" onclick="event.stopPropagation(); startChat('laura')">
+                                <i class="fas fa-comment-dots"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="user" onclick="startChat('antoine')">
+                            <div class="user-avatar">
+                                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Antoine R.">
+                                <span class="online-status"></span>
+                            </div>
+                            <div class="user-info">
+                                <h4>Antoine R.</h4>
+                                <p>Université • Génie Civil</p>
+                            </div>
+                            <button class="chat-btn" onclick="event.stopPropagation(); startChat('antoine')">
+                                <i class="fas fa-comment-dots"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-stats">
+                        <h3 style="font-size: 16px; margin: 25px 0 15px; color: var(--dark);">Statistiques de la communauté</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div style="text-align: center; background: var(--light); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 24px; font-weight: 700; color: var(--primary);">856</div>
+                                <div style="font-size: 12px; color: var(--text-light);">Membres</div>
+                            </div>
+                            <div style="text-align: center; background: var(--light); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 24px; font-weight: 700; color: var(--accent);">681</div>
+                                <div style="font-size: 12px; color: var(--text-light);">Discussions</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Live Chat Modal -->
+    <div class="chat-modal" id="chat-modal">
+        <!-- Chat content will be dynamically loaded -->
+    </div>
+    
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBemiIGBWjdaxmCEO9Y0MJGuOF2nc5KBAA",
+            authDomain: "myli-ba0ec.firebaseapp.com",
+            projectId: "myli-ba0ec",
+            storageBucket: "myli-ba0ec.firebasestorage.app",
+            messagingSenderId: "81192588532",
+            appId: "1:81192588532:web:bbc22f9bc094f02fca3aa1"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        // DOM Elements
+        const toggleSidebar = document.getElementById('toggle-sidebar');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const chatModal = document.getElementById('chat-modal');
+        const searchInput = document.getElementById('community-search');
+        const newThreadForm = document.getElementById('new-thread-form');
+        
+        // Initialize on DOM load
+        document.addEventListener('DOMContentLoaded', () => {
+            initAnimations();
+            initEventListeners();
+            loadUserData();
+            initRealTimeUpdates();
+        });
+        
+        // Initialize animations
+        function initAnimations() {
+            // Animate category cards on scroll
+            gsap.utils.toArray('.category-card').forEach((card, i) => {
+                gsap.from(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 85%"
+                    },
+                    duration: 0.6,
+                    y: 30,
+                    opacity: 0,
+                    delay: i * 0.1,
+                    ease: "power2.out"
+                });
+            });
+            
+            // Animate threads on scroll
+            gsap.utils.toArray('.thread').forEach((thread, i) => {
+                gsap.from(thread, {
+                    scrollTrigger: {
+                        trigger: thread,
+                        start: "top 85%"
+                    },
+                    duration: 0.6,
+                    y: 30,
+                    opacity: 0,
+                    delay: i * 0.1,
+                    ease: "power2.out"
+                });
+            });
+            
+            // Animate online users sidebar
+            gsap.from('.online-users', {
+                scrollTrigger: {
+                    trigger: '.online-users',
+                    start: "top 85%"
+                },
+                duration: 0.8,
+                x: 30,
+                opacity: 0,
+                ease: "power2.out"
+            });
+        }
+        
+        // Initialize event listeners
+        function initEventListeners() {
+            // Toggle sidebar
+            toggleSidebar.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+                mainContent.classList.toggle('main-content-expanded');
+            });
+            
+            // Search functionality
+            searchInput.addEventListener('input', debounce(searchCommunity, 300));
+            
+            // New thread form submission
+            if (newThreadForm) {
+                newThreadForm.addEventListener('submit', handleNewThread);
+            }
+            
+            // Close chat modal on outside click
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.chat-modal') && !e.target.closest('.chat-btn') && !e.target.closest('.user')) {
+                    chatModal.classList.remove('active');
+                }
+            });
+        }
+        
+        // Load user data
+        function loadUserData() {
+            auth.onAuthStateChanged((user) => {
+                if (!user) {
+                    window.location.href = 'login.html';
+                } else {
+                    // Update user info in sidebar
+                    const userName = document.getElementById('user-name');
+                    const userAvatar = document.getElementById('avatar-text');
+                    
+                    db.collection('users').doc(user.uid).get()
+                        .then((doc) => {
+                            if (doc.exists) {
+                                const userData = doc.data();
+                                const displayName = userData.name || user.displayName || user.email.split('@')[0];
+                                const initials = displayName.split(' ').map(n => n[0]).join('').toUpperCase();
+                                
+                                if (userName) userName.textContent = displayName;
+                                if (userAvatar) userAvatar.textContent = initials;
+                            }
+                        })
+                        .catch((error) => {
+                            console.error("Error loading user data:", error);
+                        });
+                }
+            });
+        }
+        
+        // Initialize real-time updates
+        function initRealTimeUpdates() {
+            // Listen for new threads
+            db.collection('threads').orderBy('createdAt', 'desc').limit(5)
+                .onSnapshot((snapshot) => {
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === 'added') {
+                            // Add new thread to the list
+                            console.log('New thread:', change.doc.data());
+                        }
+                    });
+                });
+            
+            // Listen for online users
+            const usersRef = db.collection('users');
+            usersRef.where('online', '==', true)
+                .onSnapshot((snapshot) => {
+                    updateOnlineUsers(snapshot.docs);
+                });
+        }
+        
+        // Switch between tabs
+        function switchTab(tabId) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            event.currentTarget.classList.add('active');
+            
+            // Show corresponding content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            document.getElementById(`${tabId}-tab`).style.display = 'block';
+        }
+        
+        // Open category
+        function openCategory(categoryId) {
+            // Show loading animation
+            showToast(`Ouverture de la catégorie ${categoryId}...`, 'info');
+            
+            // In a real app, this would navigate to category page
+            setTimeout(() => {
+                showToast(`Catégorie ${categoryId} ouverte!`, 'success');
+            }, 500);
+        }
+        
+        // Reply to thread
+        function replyToThread(threadId) {
+            const replyText = prompt('Votre réponse :');
+            if (replyText) {
+                // Save reply to Firebase
+                db.collection('replies').add({
+                    threadId: threadId,
+                    content: replyText,
+                    author: auth.currentUser.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                })
+                .then(() => {
+                    showToast('Réponse publiée avec succès!', 'success');
+                })
+                .catch((error) => {
+                    console.error("Error adding reply:", error);
+                    showToast('Erreur lors de la publication', 'danger');
+                });
+            }
+        }
+        
+        // Like thread
+        function likeThread(threadId) {
+            const userId = auth.currentUser.uid;
+            const likeRef = db.collection('likes').where('threadId', '==', threadId).where('userId', '==', userId);
+            
+            likeRef.get().then((snapshot) => {
+                if (snapshot.empty) {
+                    // Add like
+                    db.collection('likes').add({
+                        threadId: threadId,
+                        userId: userId,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    showToast('Discussion marquée comme utile!', 'success');
+                } else {
+                    // Remove like
+                    snapshot.docs[0].ref.delete();
+                    showToast('Like retiré', 'info');
+                }
+            });
+        }
+        
+        // Save thread
+        function saveThread(threadId) {
+            const userId = auth.currentUser.uid;
+            const saveRef = db.collection('saved').where('threadId', '==', threadId).where('userId', '==', userId);
+            
+            saveRef.get().then((snapshot) => {
+                if (snapshot.empty) {
+                    // Save thread
+                    db.collection('saved').add({
+                        threadId: threadId,
+                        userId: userId,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    showToast('Discussion sauvegardée!', 'success');
+                } else {
+                    // Remove save
+                    snapshot.docs[0].ref.delete();
+                    showToast('Discussion retirée des sauvegardes', 'info');
+                }
+            });
+        }
+        
+        // Handle new thread submission
+        function handleNewThread(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('thread-title').value;
+            const category = document.getElementById('thread-category').value;
+            const content = document.getElementById('thread-content').value;
+            
+            if (!auth.currentUser) {
+                showToast('Veuillez vous connecter pour publier', 'danger');
+                return;
+            }
+            
+            // Save thread to Firebase
+            db.collection('threads').add({
+                title: title,
+                category: category,
+                content: content,
+                author: auth.currentUser.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                views: 0,
+                replies: 0,
+                likes: 0
+            })
+            .then(() => {
+                showToast('Discussion publiée avec succès!', 'success');
+                // Reset form
+                e.target.reset();
+                // Refresh thread list
+                setTimeout(() => location.reload(), 1000);
+            })
+            .catch((error) => {
+                console.error("Error adding thread:", error);
+                showToast('Erreur lors de la publication', 'danger');
+            });
+        }
+        
+        // Start chat with user
+        function startChat(userId) {
+            const users = {
+                'pierre': { name: 'Pierre D.', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80' },
+                'marie': { name: 'Marie S.', avatar: 'https://images.unsplash.com/photo-1494790108755-2616b786d4d1?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80' },
+                'thomas': { name: 'Thomas L.', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80' },
+                'laura': { name: 'Laura P.', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80' },
+                'antoine': { name: 'Antoine R.', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80' }
+            };
+            
+            const user = users[userId];
+            if (!user) return;
+            
+            // Load chat modal
+            chatModal.innerHTML = `
+                <div class="chat-header" style="padding: 20px; border-bottom: 2px solid var(--light); display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="position: relative;">
+                            <img src="${user.avatar}" alt="${user.name}" style="width: 50px; height: 50px; border-radius: 50%;">
+                            <span style="position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; border: 2px solid white;"></span>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 18px; font-weight: 600; color: var(--dark); margin-bottom: 3px;">${user.name}</h3>
+                            <p style="font-size: 13px; color: var(--accent);">En ligne • Tape un message...</p>
+                        </div>
+                    </div>
+                    <button onclick="closeChat()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-light); padding: 5px;">&times;</button>
+                </div>
+                
+                <div class="chat-messages" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <span style="background: var(--light); padding: 8px 20px; border-radius: 20px; font-size: 13px; color: var(--text-light);">Aujourd'hui à 14:30</span>
+                    </div>
+                    
+                    <div style="align-self: flex-start; max-width: 70%;">
+                        <div style="background: var(--light); padding: 15px; border-radius: 15px 15px 15px 0;">
+                            <p style="color: var(--text);">Bonjour! Comment puis-je vous aider avec vos cours aujourd'hui?</p>
+                            <span style="display: block; text-align: right; font-size: 11px; color: var(--text-light); margin-top: 5px;">14:31</span>
+                        </div>
+                    </div>
+                    
+                    <div style="align-self: flex-end; max-width: 70%;">
+                        <div style="background: var(--accent-gradient); padding: 15px; border-radius: 15px 15px 0 15px;">
+                            <p style="color: var(--dark); font-weight: 500;">Bonjour! J'ai une question sur les intégrales doubles en mathématiques</p>
+                            <span style="display: block; text-align: right; font-size: 11px; color: rgba(0,0,0,0.6); margin-top: 5px;">14:32</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input" style="padding: 20px; border-top: 2px solid var(--light);">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="Écrivez votre message..." style="flex: 1; padding: 15px; border: 2px solid var(--light); border-radius: 15px; font-family: 'Poppins', sans-serif; font-size: 15px; outline: none; transition: var(--transition);" id="chat-message">
+                        <button onclick="sendMessage('${userId}')" style="background: var(--accent-gradient); color: var(--dark); border: none; width: 50px; height: 50px; border-radius: 15px; cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 5px 15px rgba(15, 230, 130, 0.3);">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            chatModal.classList.add('active');
+            
+            // Focus on input
+            setTimeout(() => {
+                document.getElementById('chat-message')?.focus();
+            }, 100);
+        }
+        
+        // Close chat
+        function closeChat() {
+            chatModal.classList.remove('active');
+        }
+        
+        // Send message
+        function sendMessage(userId) {
+            const input = document.getElementById('chat-message');
+            const message = input.value.trim();
+            
+            if (message) {
+                // Save message to Firebase
+                db.collection('messages').add({
+                    to: userId,
+                    from: auth.currentUser.uid,
+                    content: message,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    read: false
+                })
+                .then(() => {
+                    // Clear input
+                    input.value = '';
+                    showToast('Message envoyé!', 'success');
+                })
+                .catch((error) => {
+                    console.error("Error sending message:", error);
+                    showToast('Erreur lors de l\'envoi', 'danger');
+                });
+            }
+        }
+        
+        // Update online users list
+        function updateOnlineUsers(users) {
+            // In a real app, update the user list dynamically
+            console.log('Online users updated:', users.length);
+        }
+        
+        // Search community
+        function searchCommunity() {
+            const query = searchInput.value.toLowerCase();
+            if (query.length > 2) {
+                // Highlight matching content
+                document.querySelectorAll('.thread-content h3, .thread-content p, .category-card h3, .category-card p').forEach(element => {
+                    const text = element.textContent.toLowerCase();
+                    if (text.includes(query)) {
+                        element.style.backgroundColor = 'rgba(15, 230, 130, 0.1)';
+                        element.style.transition = 'background-color 0.3s ease';
+                        
+                        setTimeout(() => {
+                            element.style.backgroundColor = '';
+                        }, 2000);
+                    }
+                });
+            }
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: 'var(--accent)',
+                info: 'var(--primary)',
+                warning: 'var(--warning)',
+                danger: 'var(--danger)'
+            };
+            
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 40px;
+                right: 40px;
+                background: ${colors[type]};
+                color: ${type === 'success' ? 'var(--dark)' : 'white'};
+                padding: 16px 25px;
+                border-radius: 15px;
+                z-index: 2001;
+                font-weight: 600;
+                animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1), slideOutRight 0.4s cubic-bezier(0.4, 0, 0.2, 1) 2.6s;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                max-width: 300px;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            const toastStyle = document.createElement('style');
+            toastStyle.textContent = `
+                @keyframes slideInRight {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOutRight {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(toastStyle);
+            
+            setTimeout(() => {
+                toast.remove();
+                toastStyle.remove();
+            }, 3000);
+        }
+        
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+    </script>
+</body>
+</html>

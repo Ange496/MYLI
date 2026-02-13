@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificat MYLI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@600;700&family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #09045c;
+            --primary-light: #09045c;
+            --primary-dark: #09045c;
+            --accent: #00ffbf;
+            --text: #21252e;
+            --text-light: #454d5a;
+            --white: #ffffff;
+            --bg-light: #f7fafc;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .certificate-container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .certificate-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: var(--white);
+        }
+        
+        .certificate-actions h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: var(--text);
+            box-shadow: 0 4px 15px rgba(25, 241, 140, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(25, 241, 140, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--white);
+            border: 2px solid var(--white);
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+        
+        .certificate-preview {
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            background: var(--bg-light);
+        }
+        
+        .certificate-border {
+            width: 100%;
+            max-width: 900px;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Effet de bordure décorative */
+        .certificate-border::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 3px solid transparent;
+            border-radius: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--accent), var(--primary)) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask-composite: exclude;
+            animation: borderRotate 10s linear infinite;
+        }
+        
+        @keyframes borderRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .certificate-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .certificate-header img {
+            height: 70px;
+            margin-bottom: 15px;
+        }
+        
+        .certificate-header h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .certificate-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+        
+        .certificate-body {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .certificate-body p {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--text-light);
+        }
+        
+        #certificate-name {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin: 20px 0;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        
+        #certificate-name::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+        
+        .certificate-body h4 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            color: var(--text);
+            margin: 20px 0;
+            font-weight: 600;
+        }
+        
+        .certificate-details {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .certificate-details div {
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .certificate-details p {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: var(--text-light);
+        }
+        
+        .certificate-details h5 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.2rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .certificate-id {
+            margin-top: 30px;
+            padding: 15px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .certificate-id p {
+            margin: 0;
+            font-size: 1rem;
+        }
+        
+        .certificate-id span {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .certificate-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .signature {
+            text-align: center;
+        }
+        
+        .signature img {
+            height: 80px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.1));
+        }
+        
+        .signature p {
+            font-size: 1rem;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+        
+        .certificate-share {
+            padding: 30px;
+            text-align: center;
+            background: var(--bg-light);
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .certificate-share h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        
+        .social-share {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--white);
+        }
+        
+        .facebook { background: #3b5998; }
+        .twitter { background: #1da1f2; }
+        .linkedin { background: #0077b5; }
+        .whatsapp { background: #25d366; }
+        
+        .social-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Éléments décoratifs */
+        .decoration {
+            position: absolute;
+            z-index: 0;
+            opacity: 0.1;
+        }
+        
+        .decoration.circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--primary);
+            top: -100px;
+            right: -100px;
+        }
+        
+        .decoration.square {
+            width: 150px;
+            height: 150px;
+            background: var(--accent);
+            bottom: -75px;
+            left: -75px;
+            transform: rotate(45deg);
+        }
+        
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Effet de brillance */
+        .shine {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .shine::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.8) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(30deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .certificate-actions {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .certificate-preview {
+                padding: 20px;
+            }
+            
+            .certificate-border {
+                padding: 25px;
+            }
+            
+            .certificate-header h2 {
+                font-size: 2rem;
+            }
+            
+            #certificate-name {
+                font-size: 2.2rem;
+            }
+            
+            .certificate-body h4 {
+                font-size: 1.5rem;
+            }
+            
+            .certificate-details {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .certificate-details div {
+                margin-bottom: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .certificate-border {
+                padding: 20px;
+            }
+            
+            .certificate-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            #certificate-name {
+                font-size: 1.8rem;
+            }
+            
+            .certificate-body h4 {
+                font-size: 1.3rem;
+            }
+            
+            .certificate-details h5 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        /* Confetti animation */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            opacity: 0;
+        }
+        
+        /* Modal de partage */
+        .share-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .share-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .share-modal.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-content h3 {
+            margin-bottom: 20px;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text);
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn-close {
+            background: var(--text-light);
+            color: var(--white);
+        }
+        
+        .btn-close:hover {
+            background: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <div class="decoration circle"></div>
+        <div class="decoration square"></div>
+        
+        <div class="certificate-actions">
+            <h1>Mon Certificat</h1>
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="download-certificate">
+                    <i class="fas fa-download"></i> Télécharger
+                </button>
+                <button class="btn btn-outline" id="share-certificate">
+                    <i class="fas fa-share-alt"></i> Partager
+                </button>
+            </div>
+        </div>
+        
+        <div class="certificate-preview">
+            <div class="certificate-border shine">
+                <div class="certificate-header floating">
+                    <img src="MYLI__2_-removebg-preview.png" alt="MYLI Logo">
+                    <h2>Certificat d'Achèvement</h2>
+                </div>
+                
+                <div class="certificate-body">
+                    <p>Ceci certifie que</p>
+                    <h3 id="certificate-name">  Ange</h3>
+                    <p>a complété avec succès le cours</p>
+                    <h4>Algèbre linéaire - Niveau 2</h4>
+                    
+                    <div class="certificate-details">
+                        <div>
+                            <p>Score obtenu</p>
+                            <h5>92%</h5>
+                        </div>
+                        <div>
+                            <p>Date d'achèvement</p>
+                            <h5>15 Aout 2025</h5>
+                        </div>
+                        <div>
+                            <p>Durée</p>
+                            <h5>3 heures</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="certificate-id">
+                        <p>Identifiant du certificat: <span>MYLI-ALG2-2023-001245</span></p>
+                    </div>
+                </div>
+                
+                <div class="certificate-footer">
+                    <div class="signature">
+                        <img src="MYLI__2_-removebg-preview.png" alt="Signature">
+                        <p>Directeur Pédagogique<br>MYLI Education</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="certificate-share">
+            <h3>Partager votre réussite</h3>
+            <div class="social-share">
+                <button class="social-btn facebook"><i class="fab fa-facebook-f"></i></button>
+                <button class="social-btn twitter"><i class="fab fa-twitter"></i></button>
+                <button class="social-btn linkedin"><i class="fab fa-linkedin-in"></i></button>
+                <button class="social-btn whatsapp"><i class="fab fa-whatsapp"></i></button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Confetti animation -->
+    <div class="confetti-container" id="confetti-container"></div>
+    
+    <!-- Modal de partage -->
+    <div class="share-modal" id="share-modal">
+        <div class="modal-content">
+            <h3>Partager votre certificat</h3>
+            <p>Choisissez comment vous souhaitez partager votre réussite :</p>
+            <div class="social-share">
+                <button class="social-btn facebook"><i class="fab fa-facebook-f"></i></button>
+                <button class="social-btn twitter"><i class="fab fa-twitter"></i></button>
+                <button class="social-btn linkedin"><i class="fab fa-linkedin-in"></i></button>
+                <button class="social-btn whatsapp"><i class="fab fa-whatsapp"></i></button>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-close" id="close-modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Génération de confettis
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            container.style.display = 'block';
+            
+            const colors = ['#6c63ff', '#19f18c', '#ff6b6b', '#4ecdc4', '#ffe66d'];
+            
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // Position aléatoire
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                
+                // Couleur aléatoire
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Forme aléatoire (rond ou carré)
+                if (Math.random() > 0.5) {
+                    confetti.style.borderRadius = '50%';
+                }
+                
+                // Animation
+                const animation = confetti.animate([
+                    { top: '-10px', transform: 'rotate(0deg)', opacity: 1 },
+                    { top: '100vh', transform: 'rotate(360deg)', opacity: 0 }
+                ], {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.1, 1)'
+                });
+                
+                container.appendChild(confetti);
+                
+                // Supprimer l'élément après l'animation
+                animation.onfinish = () => {
+                    confetti.remove();
+                };
+            }
+            
+            // Masquer le conteneur après l'animation
+            setTimeout(() => {
+                container.style.display = 'none';
+                container.innerHTML = '';
+            }, 5000);
+        }
+        
+        // Téléchargement du certificat en PDF
+        document.getElementById('download-certificate').addEventListener('click', function() {
+            createConfetti();
+            
+            // Afficher un message de chargement
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Génération...';
+            this.disabled = true;
+            
+            // Utilisation de html2canvas pour capturer le certificat
+            html2canvas(document.querySelector('.certificate-border')).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                
+                // Création du PDF avec jsPDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('l', 'mm', 'a4');
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                
+                // Ajout de l'image au PDF
+                pdf.addImage(imgData, 'PNG', 10, 10, pdfWidth - 20, pdfHeight - 20);
+                
+                // Téléchargement du PDF
+                pdf.save('Certificat_MYLI_Jean_Dupont.pdf');
+                
+                // Restaurer le bouton
+                this.innerHTML = originalText;
+                this.disabled = false;
+            });
+        });
+        
+        // Gestion du partage
+        document.getElementById('share-certificate').addEventListener('click', function() {
+            document.getElementById('share-modal').classList.add('active');
+        });
+        
+        document.getElementById('close-modal').addEventListener('click', function() {
+            document.getElementById('share-modal').classList.remove('active');
+        });
+        
+        // Partager sur les réseaux sociaux
+        document.querySelectorAll('.social-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const platform = this.classList[1]; // facebook, twitter, etc.
+                let url = '';
+                const text = "Je viens d'obtenir mon certificat MYLI ! Découvrez cette plateforme d'apprentissage incroyable.";
+                
+                switch(platform) {
+                    case 'facebook':
+                        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`;
+                        break;
+                    case 'twitter':
+                        url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(window.location.href)}`;
+                        break;
+                    case 'linkedin':
+                        url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`;
+                        break;
+                    case 'whatsapp':
+                        url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text + ' ' + window.location.href)}`;
+                        break;
+                }
+                
+                if (url) {
+                    window.open(url, '_blank', 'width=600,height=400');
+                }
+                
+                // Fermer le modal après partage
+                document.getElementById('share-modal').classList.remove('active');
+            });
+        });
+        
+        // Animation au chargement de la page
+        window.addEventListener('load', function() {
+            createConfetti();
+            
+            // Animation d'entrée des éléments
+            const elements = document.querySelectorAll('.certificate-header, .certificate-body, .certificate-footer');
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    el.style.transition = 'all 0.6s ease';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+        
+        // Effet de brillance au survol du certificat
+        const certificateBorder = document.querySelector('.certificate-border');
+        certificateBorder.addEventListener('mouseenter', function() {
+            this.classList.add('shine');
+        });
+        
+        certificateBorder.addEventListener('mouseleave', function() {
+            this.classList.remove('shine');
+        });
+    </script>
+</body>
+</html>
